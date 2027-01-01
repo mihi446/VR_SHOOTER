@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HOLLOWPOINT VR</title>
+<link rel="icon" href="icon.png">
+<!-- One page, lies beside its pictures in the repository that also holds the releases (Tools\publish.ps1). Which repository that is it reads from its own address, so nothing in here has to be changed for a new version. -->
+<style>
+  :root { --ground: #0b0d0c; --panel: #151817; --line: #2a2e2c; --ink: #f2f0e8; --dim: #a3a59d; --main: #de802b; --on-main: #120d08; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--ground); color: var(--ink); font: 17px/1.55 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 0 20px 64px; }
+  header { position: relative; height: min(52vh, 440px); max-width: 860px; margin: 0 auto; overflow: hidden; }
+  header img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; display: block; }
+  header::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, var(--ground)); }
+  @media (min-width: 900px) { header::after { background: linear-gradient(transparent 40%, var(--ground)), linear-gradient(90deg, var(--ground), transparent 14%, transparent 86%, var(--ground)); } }
+  h1 { font: 700 clamp(32px, 9vw, 76px)/1 "Oswald", "Arial Narrow", Impact, sans-serif; letter-spacing: .01em; margin-top: -58px; position: relative; text-wrap: balance; }
+  .what { color: var(--dim); margin: 14px 0 26px; }
+  .get { display: inline-block; background: var(--main); color: var(--on-main); font-weight: 700; font-size: 20px; text-decoration: none; padding: 16px 34px; border-radius: 6px; }
+  .get:hover { background: #ee9140; } .get:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  #which { color: var(--dim); margin-top: 12px; font-variant-numeric: tabular-nums; }
+  section { margin-top: 46px; }
+  h2 { font: 600 26px/1.2 "Oswald", "Arial Narrow", Impact, sans-serif; margin-bottom: 14px; }
+  ol, ul { padding-left: 24px; } li { margin: 7px 0; } li::marker { color: var(--main); font-weight: 700; }
+  .ways { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+  .ways > div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 22px 24px; }
+  .shots { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+  .shots img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; display: block; }
+  footer { margin-top: 54px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; } a { color: var(--main); }
+</style>
+</head>
+<body>
+<header><img src="icon.png" alt="The volcano on the island, smoke over the forest"></header>
+<main>
+  <h1>HOLLOWPOINT VR</h1>
+  <p class="what">A multiplayer shooter for Quest 2, Quest Pro, Quest 3 and Quest 3S. Test version.</p>
+  <a class="get" id="get" href="#">DOWNLOAD</a>
+  <p id="which"></p>
+
+  <section class="ways">
+    <div>
+      <h2>You have it already</h2>
+      <ol>
+        <li>Start the game.</li>
+        <li>Press CHECK FOR UPDATE on the first page.</li>
+        <li>Press UPDATE. The game closes when it is done. Start it again.</li>
+      </ol>
+      <p style="margin-top:12px">The first time the headset asks whether the game may install apps. Allow it. Your XP and settings stay.</p>
+    </div>
+    <div>
+      <h2>The first time</h2>
+      <ol>
+        <li>Turn on developer mode for your headset in Meta's phone app.</li>
+        <li>On a computer, install SideQuest and plug in the headset.</li>
+        <li>Press DOWNLOAD here and drag the file onto SideQuest.</li>
+        <li>In the headset: Library, Unknown Sources, HOLLOWPOINT VR.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="news" hidden><h2>What is new</h2><ul></ul></section>
+
+  <section class="shots">
+    <img src="drone.jpg" alt="The mechanic's handset, with the forest seen from the drone" loading="lazy">
+    <img src="rocket.jpg" alt="A rocket launcher and its rocket in the hands, in a car in the forest" loading="lazy">
+  </section>
+
+  <footer>Music: "At Launch" by Kevin MacLeod (incompetech.com), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
+</main>
+<script>
+  const user = location.hostname.split('.')[0], repo = location.pathname.split('/')[1];
+  if (location.hostname.endsWith('.github.io')) {
+    document.getElementById('get').href = `https://github.com/${user}/${repo}/releases/latest/download/game.apk`;
+    fetch(`https://api.github.com/repos/${user}/${repo}/releases/latest`).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(r => {
+      const apk = r.assets.find(a => a.name === 'game.apk'), day = new Date(r.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('which').textContent = `${r.name}, ${day}` + (apk ? `, ${Math.ceil(apk.size / 1e6)} MB` : '');
+      const lines = (r.body || '').split('\n').map(l => l.replace(/^[-*]\s*/, '').trim()).filter(Boolean);
+      if (lines.length) { const news = document.getElementById('news'); for (const l of lines) news.querySelector('ul').append(Object.assign(document.createElement('li'), { textContent: l })); news.hidden = false; }
+    }).catch(() => { });
+  }
+</script>
+</body>
+</html>
